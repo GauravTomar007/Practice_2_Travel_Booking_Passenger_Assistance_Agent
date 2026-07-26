@@ -53,11 +53,13 @@ def load_documents(file_paths: List[Path]):
             loader = Docx2txtLoader(str(file_path))
         elif suffix == ".txt":
             loader = TextLoader(str(file_path))
-        
-        documents += loader.load()
 
-    for doc in documents:
-        doc.metadata["source_file"] = Path(doc.metadata["source"]).name
+        loaded = loader.load()
+
+        for doc in loaded:
+            doc.metadata["source_file"] = file_path.name
+            doc.metadata["source_type"] = suffix[1:]  # remove the dot
+        documents += loaded
     return documents
 
 
@@ -142,7 +144,7 @@ def prepare_travel_case(reason: str, evidence_source: str) -> str:
     """Create a deterministic hand-off note for the travel support advisor or supplier liaison team."""
     # TODO: return exactly:
     # TRAVEL CASE | Reason: <reason> | Evidence: <source>
-    return "CASE | Reason: " + reason + " | Evidence: " + evidence_source
+    return "TRAVEL CASE | Reason: " + reason + " | Evidence: " + evidence_source
 
 def build_agent():
     # TODO: expose retriever to tools.
